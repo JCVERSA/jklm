@@ -1,0 +1,6 @@
+{
+  "name": "BombParty Live",
+  "description": "Real-time multiplayer BombParty word game with English, French, and Spanish rooms, CPU bots, live chat, and Web Audio sound effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

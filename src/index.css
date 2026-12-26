@@ -1,0 +1,996 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* Layer 1: Primitive Palette Tokens (Nocturne Brass & Emerald Felt) */
+    --raw-obsidian-950: #0b0d10;
+    --raw-obsidian-900: #13161b;
+    --raw-obsidian-850: #181c23;
+    --raw-obsidian-800: #20252e;
+    --raw-felt-950: #0a2219;
+    --raw-felt-900: #0f3325;
+    --raw-amber-500: #f59e0b;
+    --raw-amber-400: #fbbf24;
+    --raw-emerald-500: #10b981;
+    --raw-emerald-400: #34d399;
+    --raw-red-500: #ef4444;
+    --raw-ink-100: #f5f6f8;
+    --raw-ink-300: #c8ced6;
+    --raw-ink-400: #9098a6;
+    --raw-ink-500: #666f7d;
+
+    /* Layer 2: Semantic Surface & Text Tokens */
+    --bg-canvas: var(--raw-obsidian-950);
+    --bg-surface: var(--raw-obsidian-900);
+    --bg-elevated: var(--raw-obsidian-850);
+    --bg-well: var(--raw-obsidian-800);
+    --bg-arena: var(--raw-felt-950);
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.17);
+    --surface-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --text-primary: var(--raw-ink-100);
+    --text-secondary: var(--raw-ink-300);
+    --text-muted: var(--raw-ink-400);
+    --text-subtle: var(--raw-ink-500);
+    --accent-primary: var(--raw-amber-500);
+    --accent-primary-hover: var(--raw-amber-400);
+    --accent-turn: var(--raw-emerald-500);
+    --accent-danger: var(--raw-red-500);
+
+    /* Layer 3: Typography & Motion Tokens */
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --ease-out-quart: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Layer 4: Dusk Voxel Lobby Tokens */
+    --dusk-bg: #161124;
+    --dusk-surface: #251d3c;
+    --dusk-surface-alt: #2f244c;
+    --dusk-well: #181229;
+    --dusk-mauve: #8c6282;
+    --dusk-teal: #2d8e8c;
+    --dusk-teal-lit: #4bb8b2;
+    --dusk-amber: #f2b84b;
+    --dusk-ink: #f4ece6;
+    --dusk-ink-muted: #bfb2d1;
+    --dusk-bevel-light: #4e3f77;
+    --dusk-bevel-shadow: #0e091a;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "ss01" on;
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  button:not(:disabled),
+  a[href],
+  input[type="checkbox"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+}
+
+.surface-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--surface-bevel);
+}
+
+/* Crisp Dusk Voxel Bevel Surfaces & Pixel Accents */
+.voxel-panel {
+  background-color: var(--dusk-surface);
+  border: 2px solid #3f3163;
+  box-shadow:
+    inset 0 2px 0 rgba(164, 138, 214, 0.16),
+    inset 0 -3px 0 rgba(10, 6, 20, 0.55),
+    0 8px 22px rgba(8, 4, 18, 0.42);
+}
+
+.voxel-well {
+  background-color: var(--dusk-well);
+  border: 2px solid #382c59;
+  box-shadow:
+    inset 0 2px 0 rgba(7, 4, 16, 0.65),
+    inset 0 -1px 0 rgba(145, 120, 195, 0.1);
+}
+
+.voxel-btn {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 0 rgba(8, 4, 18, 0.38);
+  transition: transform 140ms var(--ease-out-quart), filter 140ms ease, box-shadow 140ms ease;
+}
+
+.voxel-btn:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(8, 4, 18, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.voxel-ticket {
+  box-shadow:
+    inset 0 2px 0 rgba(176, 146, 224, 0.18),
+    inset 0 -3px 0 rgba(10, 6, 22, 0.58),
+    0 6px 16px rgba(8, 4, 18, 0.38);
+  transition: transform 170ms var(--ease-out-quart), border-color 170ms ease, background-color 170ms ease;
+}
+
+/* Custom Range Input Craft */
+input[type="range"].craft-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--dusk-well);
+  border: 2px solid #382c59;
+}
+input[type="range"].craft-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--dusk-amber);
+  border: 2px solid #161124;
+  box-shadow: 0 2px 6px rgba(8, 4, 18, 0.55);
+  transition: transform 140ms var(--ease-out-quart), background-color 140ms ease;
+}
+input[type="range"].craft-range:not(:disabled)::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #ffd173;
+}
+input[type="range"].craft-range:disabled::-webkit-slider-thumb {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes modalEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropEnter {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes promptPop {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes keycapLit {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes reactionFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.78);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.06);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(-50%, -26px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -36px) scale(0.92);
+  }
+}
+
+@keyframes bombPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@keyframes sparkFlicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.72; transform: scale(1.18); }
+}
+
+@keyframes blastRing {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.05);
+  }
+}
+
+@keyframes wheelSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes flagWave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-5deg) scaleX(0.92); }
+}
+
+@keyframes popoverEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-enter {
+  animation: modalEnter 180ms var(--ease-out-quart) both;
+}
+
+.animate-popover-enter {
+  animation: popoverEnter 150ms var(--ease-out-quart) both;
+}
+
+.animate-wheel-spin {
+  animation: wheelSpin 36s linear infinite;
+}
+
+.animate-flag-wave {
+  animation: flagWave 2.6s ease-in-out infinite;
+}
+
+.animate-backdrop-enter {
+  animation: backdropEnter 150ms ease-out both;
+}
+
+.animate-prompt-pop {
+  animation: promptPop 170ms var(--ease-spring) both;
+}
+
+.animate-keycap-lit {
+  animation: keycapLit 220ms var(--ease-spring) both;
+}
+
+.animate-shake-x {
+  animation: shakeX 200ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-reaction-float {
+  animation: reactionFloat 1.5s var(--ease-out-quart) forwards;
+}
+
+.animate-bomb-pulse {
+  animation: bombPulse 420ms ease-in-out infinite;
+}
+
+.animate-spark {
+  animation: sparkFlicker 240ms ease-in-out infinite;
+}
+
+.animate-blast-ring {
+  animation: blastRing 480ms var(--ease-out-quart) forwards;
+}
+
+@keyframes blastStarburst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-14deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+  75% {
+    opacity: 0.92;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16) rotate(4deg);
+  }
+}
+
+@keyframes damageAura {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+}
+
+@keyframes brokenHeartRise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.7);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.12);
+  }
+  80% {
+    opacity: 0.9;
+    transform: translateY(-18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.9);
+  }
+}
+
+@keyframes wordPop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.05);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.95);
+  }
+}
+
+@keyframes moteDriftA {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(10px, -18px, 0);
+  }
+}
+
+@keyframes moteDriftB {
+  0%, 100% {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(-12px, -14px, 0);
+  }
+}
+
+@keyframes mascotIdle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes mascotHop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(0, -10px, 0) scale(1.06, 0.96);
+  }
+  65% {
+    transform: translate3d(0, 1px, 0) scale(0.97, 1.03);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ticketEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes emberFlicker {
+  0%, 100% {
+    opacity: 0.92;
+    transform: scaleY(1) scaleX(1) skewX(0deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scaleY(1.14) scaleX(0.94) skewX(-4deg);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scaleY(0.9) scaleX(1.06) skewX(3deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scaleY(1.18) scaleX(0.96) skewX(2deg);
+  }
+}
+
+@keyframes fireCoreFlicker {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scaleY(0.95) scaleX(1.02);
+  }
+  35% {
+    opacity: 1;
+    transform: scaleY(1.2) scaleX(0.9);
+  }
+  70% {
+    opacity: 0.88;
+    transform: scaleY(0.86) scaleX(1.06);
+  }
+}
+
+@keyframes fireSparkRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(-1px, -3px, 0) scale(1);
+  }
+  75% {
+    opacity: 0.75;
+    transform: translate3d(2px, -9px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(1px, -13px, 0) scale(0.6);
+  }
+}
+
+@keyframes fireGlowPulse {
+  0%, 100% {
+    opacity: 0.38;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.08);
+  }
+}
+
+.animate-blast-starburst {
+  animation: blastStarburst 1.25s var(--ease-out-quart) forwards;
+}
+
+.animate-damage-aura {
+  animation: damageAura 1.45s var(--ease-out-quart) forwards;
+}
+
+.animate-broken-heart-rise {
+  animation: brokenHeartRise 1.4s var(--ease-out-quart) forwards;
+}
+
+.animate-word-pop {
+  animation: wordPop 1.2s var(--ease-out-quart) forwards;
+}
+
+.animate-mote-a {
+  animation: moteDriftA 6.5s ease-in-out infinite;
+}
+
+.animate-mote-b {
+  animation: moteDriftB 8.2s ease-in-out infinite;
+}
+
+.animate-mascot-idle {
+  animation: mascotIdle 2.8s ease-in-out infinite;
+}
+
+.animate-mascot-hop {
+  animation: mascotHop 340ms var(--ease-spring) both;
+}
+
+.animate-ticket-enter {
+  animation: ticketEnter 240ms var(--ease-out-quart) both;
+}
+
+@keyframes pixelBlink {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  94%, 97% {
+    transform: scaleY(0.18);
+  }
+}
+
+@keyframes pixelStepPulse {
+  0%, 49% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  50%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.animate-ember-flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: emberFlicker 900ms ease-in-out infinite;
+}
+
+.animate-fire-core {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fireCoreFlicker 680ms ease-in-out infinite;
+}
+
+.animate-fire-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fireSparkRise 1.8s ease-out infinite;
+}
+
+.animate-fire-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fireGlowPulse 1.4s ease-in-out infinite;
+}
+
+.animate-pixel-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixelBlink 4.2s steps(1, end) infinite;
+}
+
+.animate-pixel-step {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixelStepPulse 1.2s steps(1, end) infinite;
+}
+
+@keyframes pixelBurst {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translate3d(calc(var(--tx, 30px) * 0.85), calc(var(--ty, -30px) * 0.85), 0) scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--tx, 30px), var(--ty, -30px), 0) scale(0.4);
+  }
+}
+
+.animate-pixel-burst {
+  animation: pixelBurst 520ms var(--ease-out-quart) forwards;
+}
+
+@keyframes pixelCloudDrift {
+  0% { transform: translate3d(-6px, 0, 0); }
+  50% { transform: translate3d(8px, 0, 0); }
+  100% { transform: translate3d(-6px, 0, 0); }
+}
+
+@keyframes robotFootA {
+  0%, 49% { transform: translate3d(0, 0, 0); }
+  50%, 100% { transform: translate3d(0, -1px, 0); }
+}
+
+@keyframes robotFootB {
+  0%, 49% { transform: translate3d(0, -1px, 0); }
+  50%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes robotShadowPulse {
+  0%, 100% { transform: scaleX(1); opacity: 0.55; }
+  50% { transform: scaleX(0.78); opacity: 0.32; }
+}
+
+@keyframes grassSway {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(1px, 0, 0); }
+}
+
+@keyframes smokeRise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.9); }
+  18% { opacity: 0.55; transform: translate3d(1px, -3px, 0) scale(1); }
+  60% { opacity: 0.35; transform: translate3d(3px, -9px, 0) scale(1.15); }
+  100% { opacity: 0; transform: translate3d(5px, -14px, 0) scale(1.25); }
+}
+
+@keyframes fireflyFloat {
+  0%, 100% { opacity: 0.25; transform: translate3d(0, 0, 0); }
+  25% { opacity: 0.95; transform: translate3d(2px, -2px, 0); }
+  55% { opacity: 0.4; transform: translate3d(-1px, -4px, 0); }
+  80% { opacity: 0.9; transform: translate3d(-2px, -1px, 0); }
+}
+
+@keyframes clickSparkPop {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(var(--sx, 3px), var(--sy, -5px), 0) scale(0.5); }
+}
+
+@keyframes fireBounceLight {
+  0%, 100% { opacity: 0.32; }
+  35% { opacity: 0.65; }
+  68% { opacity: 0.4; }
+}
+
+.animate-pixel-cloud {
+  transform-box: fill-box;
+  animation: pixelCloudDrift 16s linear infinite;
+}
+
+.animate-robot-foot-a {
+  transform-box: fill-box;
+  animation: robotFootA 1.4s steps(1, end) infinite;
+}
+
+.animate-robot-foot-b {
+  transform-box: fill-box;
+  animation: robotFootB 1.4s steps(1, end) infinite;
+}
+
+.animate-robot-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robotShadowPulse 2.8s ease-in-out infinite;
+}
+
+.animate-grass-sway {
+  transform-box: fill-box;
+  animation: grassSway 2.4s steps(1, end) infinite;
+}
+
+.animate-smoke-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smokeRise 2.8s ease-out infinite;
+}
+
+.animate-firefly {
+  transform-box: fill-box;
+  animation: fireflyFloat 3.6s ease-in-out infinite;
+}
+
+.animate-click-spark {
+  transform-box: fill-box;
+  animation: clickSparkPop 420ms var(--ease-out-quart) forwards;
+}
+
+.animate-fire-bounce {
+  animation: fireBounceLight 760ms ease-in-out infinite;
+}
+
+@keyframes pixelBlastFlash {
+  0% { opacity: 1; transform: scale(0.45); }
+  22% { opacity: 1; transform: scale(1.25); }
+  55% { opacity: 0.92; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes pixelBlastRing {
+  0% { opacity: 0.95; transform: scale(0.35); }
+  65% { opacity: 0.6; transform: scale(1.55); }
+  100% { opacity: 0; transform: scale(2.15); }
+}
+
+@keyframes pixelDebrisFly {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx, 6px) * 0.62), calc(var(--dy, -8px) * 0.9), 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 6px), calc(var(--dy, -8px) + 10px), 0);
+  }
+}
+
+@keyframes pixelBlastSmoke {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.85;
+    transform: translate3d(var(--mx, 0px), -2px, 0) scale(1);
+  }
+  70% {
+    opacity: 0.55;
+    transform: translate3d(calc(var(--mx, 0px) * 1.4), -8px, 0) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--mx, 0px) * 1.7), -13px, 0) scale(1.35);
+  }
+}
+
+.animate-pixel-blast-flash {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixelBlastFlash 420ms steps(6, end) forwards;
+}
+
+.animate-pixel-blast-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixelBlastRing 520ms var(--ease-out-quart) forwards;
+}
+
+.animate-pixel-debris {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixelDebrisFly 660ms var(--ease-out-quart) forwards;
+}
+
+.animate-pixel-blast-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pixelBlastSmoke 920ms ease-out forwards;
+}
+
+@keyframes pixelSeamDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-64px, 0, 0); }
+}
+
+@keyframes pixelSparkRunRight {
+  0% { left: -24px; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { left: calc(100% + 24px); opacity: 0; }
+}
+
+@keyframes pixelSparkRunLeft {
+  0% { right: -24px; opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { right: calc(100% + 24px); opacity: 0; }
+}
+
+@keyframes pixelJewelWave {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.animate-pixel-seam-drift {
+  animation: pixelSeamDrift 12s steps(32, end) infinite;
+}
+
+.animate-pixel-spark-right {
+  animation: pixelSparkRunRight 7.5s linear infinite;
+}
+
+.animate-pixel-spark-left {
+  animation: pixelSparkRunLeft 9.5s linear infinite;
+}
+
+.animate-pixel-jewel-wave {
+  animation: pixelJewelWave 1.8s steps(2, end) infinite;
+}
+
+@keyframes seamAmbientGlow {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+
+@keyframes particleFallSettle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+  16% {
+    opacity: 0.92;
+    transform: translate3d(var(--drift-a, 2px), -17px, 0);
+  }
+  42% {
+    opacity: 0.88;
+    transform: translate3d(var(--drift-b, -2px), -8px, 0);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(var(--land-x, 0px), 0, 0);
+  }
+  /* Calmly rest & stay glowing on the card's top surface */
+  84% {
+    opacity: 0.82;
+    transform: translate3d(var(--land-x, 0px), 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--land-x, 0px), 0, 0);
+  }
+}
+
+@keyframes settledDustGlow {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.55;
+  }
+}
+
+.animate-seam-ambient-glow {
+  animation: seamAmbientGlow 5.8s ease-in-out infinite;
+}
+
+.animate-particle-fall-settle {
+  animation: particleFallSettle var(--fall-dur, 6s) ease-in-out infinite;
+}
+
+.animate-settled-dust {
+  animation: settledDustGlow var(--twinkle-dur, 4.4s) ease-in-out infinite;
+}
+
+@keyframes pixelSparkFrameA {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes pixelSparkFrameB {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+@keyframes pixelBombHover {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+@keyframes pixelArrowChevron {
+  0%, 49% { opacity: 0.45; }
+  50%, 100% { opacity: 1; }
+}
+
+.animate-pixel-spark-a {
+  animation: pixelSparkFrameA 260ms steps(1, end) infinite;
+}
+
+.animate-pixel-spark-b {
+  animation: pixelSparkFrameB 260ms steps(1, end) infinite;
+}
+
+.animate-pixel-spark-a-fast {
+  animation: pixelSparkFrameA 140ms steps(1, end) infinite;
+}
+
+.animate-pixel-spark-b-fast {
+  animation: pixelSparkFrameB 140ms steps(1, end) infinite;
+}
+
+.animate-pixel-bomb-hover {
+  animation: pixelBombHover 2.8s steps(4, end) infinite;
+}
+
+.animate-pixel-arrow-chevron {
+  animation: pixelArrowChevron 560ms steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-enter,
+  .animate-popover-enter,
+  .animate-wheel-spin,
+  .animate-flag-wave,
+  .animate-backdrop-enter,
+  .animate-prompt-pop,
+  .animate-keycap-lit,
+  .animate-shake-x,
+  .animate-reaction-float,
+  .animate-bomb-pulse,
+  .animate-spark,
+  .animate-blast-ring,
+  .animate-blast-starburst,
+  .animate-damage-aura,
+  .animate-broken-heart-rise,
+  .animate-word-pop,
+  .animate-mote-a,
+  .animate-mote-b,
+  .animate-mascot-idle,
+  .animate-mascot-hop,
+  .animate-ticket-enter,
+  .animate-ember-flicker,
+  .animate-fire-core,
+  .animate-fire-spark,
+  .animate-fire-glow,
+  .animate-pixel-blink,
+  .animate-pixel-step,
+  .animate-pixel-burst,
+  .animate-pixel-cloud,
+  .animate-robot-foot-a,
+  .animate-robot-foot-b,
+  .animate-robot-shadow,
+  .animate-grass-sway,
+  .animate-smoke-rise,
+  .animate-firefly,
+  .animate-click-spark,
+  .animate-fire-bounce,
+  .animate-pixel-blast-flash,
+  .animate-pixel-blast-ring,
+  .animate-pixel-debris,
+  .animate-pixel-blast-smoke,
+  .animate-pixel-seam-drift,
+  .animate-pixel-spark-right,
+  .animate-pixel-spark-left,
+  .animate-pixel-jewel-wave,
+  .animate-seam-ambient-glow,
+  .animate-particle-fall-settle,
+  .animate-settled-dust,
+  .animate-pixel-spark-a,
+  .animate-pixel-spark-b,
+  .animate-pixel-spark-a-fast,
+  .animate-pixel-spark-b-fast,
+  .animate-pixel-bomb-hover,
+  .animate-pixel-arrow-chevron {
+    animation: none !important;
+  }
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
