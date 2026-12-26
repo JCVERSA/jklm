@@ -7,7 +7,7 @@ A real-time multiplayer word game (BombParty-style) — create a room, share the
 ### On a VPS (one line)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh | sh
 ```
 
 The installer clones/updates the repo, installs dependencies, builds the production bundle, creates `.env` from `.env.example` (never overwrites an existing one), and installs the `bombparty` manager command. It does **not** start the server.
@@ -24,7 +24,7 @@ Point your reverse proxy or Cloudflare Tunnel at `http://localhost:3000` (or the
 
 > Prefer to inspect first? Download the installer, review it, then run it:
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/main/scripts/install.sh -o /tmp/bombparty-install.sh
+> curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh -o /tmp/bombparty-install.sh
 > less /tmp/bombparty-install.sh
 > sh /tmp/bombparty-install.sh
 > ```
@@ -141,7 +141,7 @@ Set `APP_URL=https://bombparty.example.com` in `.env` so invite links use the pu
 bombparty update
 ```
 
-Pulls the latest `main`, reinstalls dependencies, rebuilds, and restarts the server. Your `.env` is never touched.
+Pulls the latest `arena/ca2819fd-jklm` (the branch the clone tracks), reinstalls dependencies, rebuilds, and restarts the server. Your `.env` is never touched.
 
 ## Requirements
 

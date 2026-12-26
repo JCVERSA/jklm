@@ -2,10 +2,10 @@
 # One-shot / re-runnable installer for BombParty Live (jklm).
 #
 # Direct install (one line):
-#   curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh | sh
 #
 # Or download, inspect, then run:
-#   curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/main/scripts/install.sh -o /tmp/bombparty-install.sh
+#   curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh -o /tmp/bombparty-install.sh
 #   less /tmp/bombparty-install.sh
 #   sh /tmp/bombparty-install.sh [--dir PATH]
 #
@@ -17,7 +17,7 @@ set -eu
 
 REPO_URL='https://github.com/JCVERSA/jklm.git'
 # Override with JKLM_BRANCH to install from another ref.
-BRANCH="${JKLM_BRANCH:-main}"
+BRANCH="${JKLM_BRANCH:-arena/ca2819fd-jklm}"
 CMD_NAME='bombparty'
 
 say()  { printf '%s\n' "$*"; }

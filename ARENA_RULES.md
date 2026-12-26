@@ -21,11 +21,13 @@ living branch.
 ## Sync to the production repo (JCVERSA/jklm, branch `main`)
 
 4. **After each update delivered on `arena/ca2819fd-jklm`**, sync
-   `JCVERSA/jklm` (branch `main`) — it is THE deployment repo: the one-line
-   installer (`curl … raw.githubusercontent.com/JCVERSA/jklm/main/scripts/install.sh`)
-   and `bombparty update` / `./manage.sh update` do their `git pull` from it.
-   The sync is done **from the owner's PC** (Arena sessions work on the
-   arena branch only — they never push `main`).
+   `JCVERSA/jklm` (branch `main`) — it is THE deployment repo. The one-line
+   installer (`curl … raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh`)
+   clones the **arena branch** directly (default `BRANCH` in
+   `scripts/install.sh`), and `bombparty update` / `./manage.sh update` do
+   their `git pull --ff-only` on the branch the clone tracks (the arena
+   branch). The sync is done **from the owner's PC** (Arena sessions work on
+   the arena branch only — they never push `main`).
 
    **Full sync (option A, like nebula-p)**: push the tree IN ENTIRETY —
    `ARENA_RULES.md` and dev workflows included (no filtering). Canonical
