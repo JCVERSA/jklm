@@ -247,12 +247,26 @@ export class GameEngine {
     language?: Language;
     visibility?: Visibility;
     rules?: Partial<RoomRules>;
-    /** Seed this many CPU bots at creation (0 = none). */
-    bots?: number;
-    /** Difficulty of the seeded bots (default 'medium'). */
-    botDifficulty?: BotDifficulty;
-  }): { code: string } {
+  /** Seed this many CPU bots at creation (0 = none). */
+  bots?: number;
+  /** Difficulty of the seeded bots (default 'medium'). */
+  botDifficulty?: BotDifficulty;
+  /** Requested 4-char code. If the room already exists, it is reused as-is
+   *  (idempotent — safe for a cron that keeps a bot room alive). */
+  code?: string;
+  }): { code: string; reused?: boolean } {
     let code = randomCode();
+    if (params.code) {
+      const wanted = String(params.code).trim().toUpperCase();
+      // Requested codes may use the full alphabet (O/0, I/1 ambiguity only
+      // matters for randomly generated codes).
+      if (/^[A-Z0-9]{4}$/.test(wanted)) {
+        if (this.rooms.has(wanted)) {
+          return { code: wanted, reused: true };
+        }
+        code = wanted;
+      }
+    }
     while (this.rooms.has(code)) {
       code = randomCode();
     }

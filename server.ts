@@ -125,6 +125,7 @@ async function bootstrap() {
       rules?: Partial<RoomRules>;
       bots?: number;
       botDifficulty?: BotDifficulty;
+      code?: string;
     };
     const result = gameEngine.createRoom(body);
     res.status(201).json(result);
