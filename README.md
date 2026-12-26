@@ -2,6 +2,8 @@
 
 A real-time multiplayer word game (BombParty-style) — create a room, share the invite link, and play with friends in the browser. Built with React + Vite, Express + WebSocket, TypeScript. Runs on a single small VPS, no database.
 
+> Documentation opérationnelle complète en français : [**DOCUMENTATION.md**](DOCUMENTATION.md) — API REST, WebSocket, salons bot, crons, anti-OOM, tunnel Cloudflare, dépannage.
+
 ## Quick Start
 
 ### On a VPS (one line)
