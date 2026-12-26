@@ -276,6 +276,60 @@ Comportement spécifique quand `bots > 0` au POST :
 Nom des bots par langue (8 noms disponibles) : fr `MotsBot, FuseeBot, LutinBot,
 PlumeBot, EclairBot, VifBot, VoltBot, CarambaBot` — en/es similaires.
 
+### 6.1 Création en masse de salons bot (ex. 400)
+
+Script fourni : **`scripts/bot-rooms.sh`** (installé avec le repo).
+
+```bash
+# 400 salons bot publics (fr, 7 bots hard), codes B001..B190 — local VPS
+sh /root/jklm/scripts/bot-rooms.sh 400 B
+
+# Via le tunnel (depuis n'importe où)
+JKLM_HOST=https://bp.mco.indevs.in sh /root/jklm/scripts/bot-rooms.sh 400 B
+```
+
+| Option / env | Défaut | Description |
+|---|---|---|
+| 1er arg `COUNT` | `10` | Nombre de salons (**max 4095** par préfixe — codes 4 caractères) |
+| 2e arg `PREFIX` | `B` | Préfixe des codes → `B001`, `B002`, … `B190` |
+| `JKLM_HOST` | `http://127.0.0.1:3000` | URL de base (local ou tunnel) |
+| `JKLM_LANG` | `fr` | Langue des salons |
+| `JKLM_BOTS` | `7` | Bots par salon |
+| `JKLM_DIFF` | `hard` | Difficulté (`easy` `medium` `hard`) |
+
+Comportement (mesuré) :
+
+- **Rapide** : 400 salons / 2800 bots en ~1,5 s en local (8 requêtes parallèles) ;
+  via le tunnel, ~10–60 s selon la latence.
+- **Mémoire : aucun impact** — RSS serveur identique avant/après (les salons
+  LOBBY ne coûtent presque rien).
+- **Codes déterministes et idempotents** : ré-exécuter le script ne crée
+  **jamais de doublons** — les salons existants répondent `{"code":…,"reused":true}`.
+- **Liens prévisibles** : `https://bp.mco.indevs.in/?room=B001` … `?room=B190`.
+
+Vérifier :
+
+```bash
+curl -s http://127.0.0.1:3000/api/rooms \
+  | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d['rooms']), 'salons,', sum(r['playerCount'] for r in d['rooms']), 'bots')"
+```
+
+**Durée de vie** : chaque salon s'auto-détruit après **30 min sans humain**
+(comme tout salon bot) et `bb restart` vide tout. Pour les maintenir en
+permanence, re-exécuter le script avant l'expiration — entrée cron VPS
+(`crontab -e`, toutes les 25 min) :
+
+```
+*/25 * * * * /bin/sh /root/jklm/scripts/bot-rooms.sh 400 B >/dev/null 2>&1
+```
+
+(Ré-exécution sans danger grâce à l'idempotence.) Nettoyage manuel complet :
+`bb restart`. Équivalent one-liner sans le script :
+
+```bash
+seq 1 400 | xargs -P 8 -I{} sh -c 'c=$(printf "B%03X" {}); curl -s -o /dev/null -X POST http://127.0.0.1:3000/api/rooms -H "Content-Type: application/json" -d "{\"name\":\"Bot Arena #{}\",\"language\":\"fr\",\"visibility\":\"public\",\"bots\":7,\"botDifficulty\":\"hard\",\"code\":\"$c\"}"'
+```
+
 ---
 
 ## 7. Anti-OOM
