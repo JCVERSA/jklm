@@ -7,3 +7,4 @@ coverage/
 .env*
 !.env.example
 .bombparty.pid
+package-lock.json

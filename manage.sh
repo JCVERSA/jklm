@@ -288,8 +288,10 @@ cmd_update() {
   cur_branch="$(git -C "${APP_DIR}" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
   hdr "Updating BombParty Live (${cur_branch})"
   local dirty
-  dirty="$(git -C "${APP_DIR}" status --porcelain --untracked-files=normal)"
-  [ -z "${dirty}" ] || die "Working tree has local changes — commit/stash them before updating."
+  # Only tracked-file modifications block the update. Untracked runtime
+  # files (.env, logs, pid, npm-generated package-lock.json) are normal.
+  dirty="$(git -C "${APP_DIR}" status --porcelain --untracked-files=no)"
+  [ -z "${dirty}" ] || die "Tracked files have local changes — commit/stash them before updating."
   git -C "${APP_DIR}" pull --ff-only || die "git pull failed."
   info "Installing dependencies (low-RAM, capped heap)…"
   npm_install_lowram || die "npm install failed."
