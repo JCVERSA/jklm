@@ -116,6 +116,8 @@ interface GameRoomViewProps {
   onSubmitWord: (word: string) => void;
   onSendChat: (text: string) => void;
   onSendReaction: (emoji: string) => void;
+  /** Public base URL from APP_URL (server /api/config); falls back to window.location.origin. */
+  appUrl?: string | null;
 }
 
 function HighlightedTyping({ text, prompt }: { text: string; prompt: string }) {
@@ -163,6 +165,7 @@ export function GameRoomView({
   onSubmitWord,
   onSendChat,
   onSendReaction,
+  appUrl,
 }: GameRoomViewProps) {
   const [wordInput, setWordInput] = useState('');
   const [chatInput, setChatInput] = useState('');
@@ -380,7 +383,8 @@ export function GameRoomView({
   };
 
   const handleCopyInvite = async () => {
-    const url = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
+    const base = (appUrl && appUrl.trim()) || window.location.origin;
+    const url = `${base.replace(/\/$/, '')}/?room=${room.code}`;
     try {
       await navigator.clipboard.writeText(url);
       sfx.playCopyPing();

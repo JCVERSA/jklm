@@ -15,7 +15,50 @@ async function bootstrap() {
   const app = express();
   app.use(express.json());
 
+  // APP_URL: public base URL of this app (e.g. https://bombparty.example.com).
+  // Mirrors the nebula-p pattern: when set, it is the base for any
+  // server/client-generated public link and enables a Host-header guard.
+  function normalizeAppUrl(raw?: string): string | null {
+    if (!raw || !raw.trim()) return null;
+    try {
+      const u = new URL(raw.trim());
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+      return u.origin; // scheme://host[:port], no trailing slash or path
+    } catch {
+      return null;
+    }
+  }
+  const APP_URL = normalizeAppUrl(process.env.APP_URL);
+
+  // Host-header guard (opt-in): when HOST_HEADER_GUARD=1 and APP_URL is set,
+  // reject requests whose Host does not match APP_URL. Prevents DNS-rebinding /
+  // host-injection. Disabled by default so a misconfigured APP_URL can never
+  // silently lock the app out. Loopback is always allowed. Mirrors the
+  // hardening available in nebula-p, but made explicit to avoid footguns.
+  const ENABLE_HOST_GUARD =
+    process.env.HOST_HEADER_GUARD === '1' ||
+    process.env.HOST_HEADER_GUARD === 'true';
+  if (APP_URL && ENABLE_HOST_GUARD) {
+    const allowedHost = new URL(APP_URL).host;
+    app.use((req, res, next) => {
+      const host = req.headers.host;
+      if (!host) return next();
+      const lower = host.toLowerCase();
+      const isLoopback =
+        lower === 'localhost' ||
+        lower.startsWith('localhost:') ||
+        lower.startsWith('127.0.0.1') ||
+        lower.startsWith('[::1]');
+      if (lower === allowedHost || isLoopback) return next();
+      res.status(400).json({ ok: false, error: 'Invalid Host header' });
+    });
+  }
+
   // REST API for public room discovery and room creation
+  app.get('/api/config', (_req, res) => {
+    res.json({ appUrl: APP_URL });
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,

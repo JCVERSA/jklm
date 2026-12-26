@@ -40,6 +40,11 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // Allow any Host header so the app works behind reverse proxies,
+      // Cloudflare Tunnels, and preview environments (Vite blocks unknown
+      // hosts by default). This only affects the dev middleware; the
+      // production build serves dist/ statically with no host check.
+      allowedHosts: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

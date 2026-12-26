@@ -11,6 +11,24 @@ export default function App() {
   const socket = useBombPartySocket(profile);
   const [soloLanguage, setSoloLanguage] = useState<Language | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [appUrl, setAppUrl] = useState<string | null>(null);
+
+  // Learn the public APP_URL (if configured server-side) so invite links use the
+  // externally reachable base even when the app runs behind a tunnel/proxy.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/config')
+      .then((r) => (r.ok ? (r.json() as Promise<{ appUrl: string | null }>) : null))
+      .then((data) => {
+        if (!cancelled && data?.appUrl) setAppUrl(data.appUrl);
+      })
+      .catch(() => {
+        /* fall back to window.location.origin in GameRoomView */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Sync profile edits to active room if currently connected
   const handleUpdateProfile = (patch: Partial<Omit<typeof profile, 'id'>>) => {
@@ -115,6 +133,7 @@ export default function App() {
         onSubmitWord={socket.submitWord}
         onSendChat={socket.sendChat}
         onSendReaction={socket.sendReaction}
+        appUrl={appUrl}
       />
     );
   }
