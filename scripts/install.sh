@@ -11,14 +11,14 @@
 #
 # It clones (or fast-forward updates) the repository, installs dependencies,
 # builds the production bundle, creates .env from .env.example if missing
-# (never overwrites it), and exposes the manager as the `bombparty` command.
-# It does NOT start the server — run `bombparty start` when ready.
+# (never overwrites it), and exposes the manager as the `bb` command.
+# It does NOT start the server — run `bb start` when ready.
 set -eu
 
 REPO_URL='https://github.com/JCVERSA/jklm.git'
 # Override with JKLM_BRANCH to install from another ref.
 BRANCH="${JKLM_BRANCH:-arena/ca2819fd-jklm}"
-CMD_NAME='bombparty'
+CMD_NAME='bb'
 
 say()  { printf '%s\n' "$*"; }
 warn() { say "WARNING: $*" >&2; }
@@ -118,7 +118,9 @@ if [ -d "$INSTALL_DIR/.git" ]; then
     https://github.com/JCVERSA/jklm.git|https://github.com/JCVERSA/jklm|git@github.com:JCVERSA/jklm.git) ;;
     *) die "The existing repo in $INSTALL_DIR does not match $REPO_URL; nothing was changed." ;;
   esac
-  DIRTY=$(git -C "$INSTALL_DIR" status --porcelain --untracked-files=normal)
+  # Untracked files (.env, logs, pid files) are runtime state, not local
+  # modifications — re-running the installer must not require cleaning them.
+  DIRTY=$(git -C "$INSTALL_DIR" status --porcelain --untracked-files=no)
   [ -z "$DIRTY" ] || die "The existing clone has local changes; preserve or clean them manually before installing."
   say 'Fast-forward updating the existing clone…'
   git -C "$INSTALL_DIR" pull --ff-only origin "$BRANCH"
@@ -147,12 +149,18 @@ say 'Building the production bundle…'
 if [ ! -f "$INSTALL_DIR/.env" ]; then
   cp "$INSTALL_DIR/.env.example" "$INSTALL_DIR/.env"
   chmod 600 "$INSTALL_DIR/.env" 2>/dev/null || true
-  say 'Created .env from .env.example (edit it, or use: bombparty env set …)'
+  say 'Created .env from .env.example (edit it, or use: bb env set …)'
 else
   say '.env already exists — left untouched.'
 fi
 
 mkdir -p "$BIN_DIR"
+# Migrate: older installs exposed the manager as `bombparty` — the command
+# is now `bb`. Remove the old symlink only if it points at THIS checkout.
+if [ -L "$BIN_DIR/bombparty" ] && [ "$(readlink -f "$BIN_DIR/bombparty" 2>/dev/null)" = "$(readlink -f "$INSTALL_DIR/manage.sh")" ]; then
+  rm -f "$BIN_DIR/bombparty"
+  say 'Removed legacy bombparty command (renamed to bb).'
+fi
 ln -sf "$INSTALL_DIR/manage.sh" "$BIN_DIR/$CMD_NAME"
 say "Manager installed: $BIN_DIR/$CMD_NAME"
 

@@ -15,7 +15,7 @@ sessions on this repo). Adapted from `JCVERSA/nebula-p` `ARENA_RULES.md`.
 
 The branch `arena/ca2819fd-jklm` carries the whole project — BombParty Live
 app (repo root: `server.ts`, `src/`), the manager (`manage.sh`, command
-`bombparty`) and the installer (`scripts/install.sh`) — it is the only
+`bb`) and the installer (`scripts/install.sh`) — it is the only
 living branch.
 
 ## Sync to the production repo (JCVERSA/jklm, branch `main`)
@@ -24,7 +24,7 @@ living branch.
    `JCVERSA/jklm` (branch `main`) — it is THE deployment repo. The one-line
    installer (`curl … raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh`)
    clones the **arena branch** directly (default `BRANCH` in
-   `scripts/install.sh`), and `bombparty update` / `./manage.sh update` do
+   `scripts/install.sh`), and `bb update` / `./manage.sh update` do
    their `git pull --ff-only` on the branch the clone tracks (the arena
    branch). The sync is done **from the owner's PC** (Arena sessions work on
    the arena branch only — they never push `main`).
@@ -41,14 +41,14 @@ living branch.
    hash in the final report — otherwise, do not push (tree being updated).
 
    Commit message: `sync <version> (<summary>)` — e.g.
-   `sync 0.1.0 (APP_URL/PORT, bombparty manager, watchdog, anti-OOM)`.
+   `sync 0.1.0 (APP_URL/PORT, bb manager, watchdog, anti-OOM)`.
    (jklm has no version scheme yet — `package.json` says `0.0.0`; use the
    short summary, or bump the version in `package.json` when it matters.)
 
-   Then, on the VPS (in the deployment): `bombparty update` (or
+   Then, on the VPS (in the deployment): `bb update` (or
    `./manage.sh update`) — pull + install + build + restart, protected by
-   the update lock. Verify with `bombparty doctor` (health, memory caps).
+   the update lock. Verify with `bb doctor` (health, memory caps).
 
    Sync status: **no production sync yet** — initial sync pending.
    Working-branch state known to the owner: `eef6a76` (APP_URL/PORT env,
-   one-line installer, `bombparty` manager, watchdog, anti-OOM).
+   one-line installer, `bb` manager, watchdog, anti-OOM).

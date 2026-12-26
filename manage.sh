@@ -2,13 +2,14 @@
 # ============================================================================
 #  BOMBPARTY LIVE — VPS manager
 #  Repo : https://github.com/JCVERSA/jklm
-#  Usage: bombparty <command>          (see: bombparty help)
+#  Usage: bb <command>                 (see: bb help)
 #
 #  Commands: start | stop | restart | status | logs [-f] | update
-#            env [list|set|get|unset] | doctor | version | help
+#            watchdog [install] | swap | env [list|set|get|unset]
+#            doctor | version | help
 #
-#  The installer exposes this script as the `bombparty` command
-#  (/usr/local/bin/bombparty or ~/.local/bin/bombparty), so APP_DIR is
+#  The installer exposes this script as the `bb` command
+#  (/usr/local/bin/bb or ~/.local/bin/bb), so APP_DIR is
 #  resolved through symlinks back to the repository checkout.
 # ============================================================================
 set -uo pipefail
@@ -35,6 +36,9 @@ UPDATE_LOCK_STALE_MIN=15
 WATCHDOG_LOCK_DIR="${TMPDIR:-/tmp}/bombparty-watchdog.lock"
 WATCHDOG_LOCK_STALE_MIN=3   # a start (npm + health wait) never takes this long
 SERVER_PATTERN="tsx server[.]ts"
+# Command name as invoked (bb, bombparty legacy alias, or manage.sh) —
+# used in help and hints so messages always match what the user typed.
+CMD_NAME="$(basename "$0")"
 
 # Port: .env is the source of truth (the server reads it via dotenv too).
 PORT="3000"
@@ -153,7 +157,7 @@ cmd_start() {
     info "dist/ not built yet — building…"
     (cd "${APP_DIR}" && npm run build) || die "Build failed."
   fi
-  [ -f "${ENV_FILE}" ] || warn ".env not found — starting with defaults (PORT=${PORT}). Create one with: bombparty env set APP_URL https://…"
+  [ -f "${ENV_FILE}" ] || warn ".env not found — starting with defaults (PORT=${PORT}). Create one with: ${CMD_NAME} env set APP_URL https://…"
   [ -x "${APP_DIR}/node_modules/.bin/tsx" ] || die "tsx not found in node_modules — run 'npm install' first."
 
   hdr "Starting BombParty Live"
@@ -176,7 +180,7 @@ cmd_start() {
   echo $! >"${PID_FILE}"
   if wait_healthy 30; then
     ok "BombParty Live is up on http://0.0.0.0:${PORT} (PID $(running_pid))."
-    info "Tail logs with: bombparty logs -f"
+    info "Tail logs with: ${CMD_NAME} logs -f"
   else
     ko "Server did not become healthy within 30s — last log lines:"
     tail -n 20 "${LOG_FILE}" 2>/dev/null || true
@@ -246,7 +250,7 @@ cmd_status() {
 }
 
 cmd_logs() {
-  [ -f "${LOG_FILE}" ] || die "No log file yet (${LOG_FILE}). Start the server first: bombparty start"
+  [ -f "${LOG_FILE}" ] || die "No log file yet (${LOG_FILE}). Start the server first: ${CMD_NAME} start"
   case "${1:-}" in
     -f|--follow) tail -n 100 -f "${LOG_FILE}" ;;
     *)            tail -n 100 "${LOG_FILE}" ;;
@@ -292,7 +296,7 @@ cmd_update() {
     info "Restarting with the new build…"
     cmd_restart
   else
-    ok "Updated. Server was not running — start it with: bombparty start"
+    ok "Updated. Server was not running — start it with: ${CMD_NAME} start"
   fi
   update_lock_release
   trap - EXIT
@@ -342,7 +346,7 @@ watchdog_install_cron() {
 # protection there.
 cmd_swap() {
   hdr "Emergency swap (512 MB) — anti-OOM"
-  if [ "$(id -u)" -ne 0 ]; then die "Run as root (sudo bombparty swap)."; fi
+  if [ "$(id -u)" -ne 0 ]; then die "Run as root (sudo ${CMD_NAME} swap)."; fi
   if swapon --show 2>/dev/null | grep -q .; then
     ok "Swap is already active:"
     swapon --show
@@ -359,7 +363,7 @@ cmd_swap() {
   fi
   chmod 600 /swapfile
   mkswap /swapfile >/dev/null 2>&1 || die "mkswap failed — does the kernel/container support swap?"
-  swapon /swapfile 2>/dev/null || die "swapon failed — container without swap (OpenVZ/LXC?). The memory caps in 'bombparty start' remain the main protection."
+  swapon /swapfile 2>/dev/null || die "swapon failed — container without swap (OpenVZ/LXC?). The memory caps in '${CMD_NAME} start' remain the main protection."
   grep -q '^/swapfile' /etc/fstab 2>/dev/null || echo '/swapfile none swap sw 0 0' >> /etc/fstab
   # Low swappiness: swap stays an emergency reserve, not everyday memory.
   if [ -d /etc/sysctl.d ]; then
@@ -392,7 +396,7 @@ env_set() {  # $1 = KEY, $2 = VALUE
   chmod 600 "${ENV_FILE}" 2>/dev/null || true
   ok "${key} set."
   if is_running; then
-    info "Restart to apply: bombparty restart"
+    info "Restart to apply: ${CMD_NAME} restart"
   fi
 }
 
@@ -406,7 +410,7 @@ env_unset() {  # $1 = KEY
   chmod 600 "${ENV_FILE}" 2>/dev/null || true
   ok "${key} removed."
   if is_running; then
-    info "Restart to apply: bombparty restart"
+    info "Restart to apply: ${CMD_NAME} restart"
   fi
 }
 
@@ -421,7 +425,7 @@ cmd_env() {
   local sub="${1:-list}"
   case "${sub}" in
     list|ls)
-      [ -f "${ENV_FILE}" ] || die "No .env file yet — create one with: bombparty env set APP_URL https://…"
+      [ -f "${ENV_FILE}" ] || die "No .env file yet — create one with: ${CMD_NAME} env set APP_URL https://…"
       hdr "Environment (${ENV_FILE})"
       grep -E '^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*=' "${ENV_FILE}" | while IFS='=' read -r k _; do
         k="$(printf '%s' "${k}" | tr -d '[:space:]')"
@@ -433,18 +437,18 @@ cmd_env() {
       done
       ;;
     set)
-      [ "$#" -ge 3 ] || die "Usage: bombparty env set KEY VALUE   (e.g. bombparty env set APP_URL https://bombparty.example.com)"
+      [ "$#" -ge 3 ] || die "Usage: ${CMD_NAME} env set KEY VALUE   (e.g. ${CMD_NAME} env set APP_URL https://bombparty.example.com)"
       env_set "$2" "$3"
       ;;
     get)
-      [ "$#" -ge 2 ] || die "Usage: bombparty env get KEY"
+      [ "$#" -ge 2 ] || die "Usage: ${CMD_NAME} env get KEY"
       local v
       v="$(env_get "$2")"
       [ -n "${v}" ] || die "$2 is not set."
       printf '%s\n' "${v}"
       ;;
     unset|del|remove)
-      [ "$#" -ge 2 ] || die "Usage: bombparty env unset KEY"
+      [ "$#" -ge 2 ] || die "Usage: ${CMD_NAME} env unset KEY"
       env_unset "$2"
       ;;
     *)
@@ -477,14 +481,14 @@ cmd_doctor() {
 
   [ -d "${APP_DIR}/node_modules" ] && ok "node_modules present" || { ko "node_modules missing — run the installer or 'npm install'."; fail=1; }
   [ -f "${APP_DIR}/dist/index.html" ] && ok "Production build present (dist/)" || { ko "dist/ missing — run 'npm run build'."; fail=1; }
-  [ -f "${ENV_FILE}" ] && ok ".env present" || warn ".env missing — defaults in use (PORT=${PORT}). Set APP_URL with: bombparty env set APP_URL https://…"
+  [ -f "${ENV_FILE}" ] && ok ".env present" || warn ".env missing — defaults in use (PORT=${PORT}). Set APP_URL with: ${CMD_NAME} env set APP_URL https://…"
   [ -f "${APP_DIR}/server.ts" ] && ok "server.ts present" || { ko "server.ts missing — checkout looks wrong."; fail=1; }
 
   if is_running; then
     ok "Server process running (PID $(running_pid))"
     health_ok && ok "Health endpoint OK on port ${PORT}" || { ko "Health endpoint NOT responding on port ${PORT}."; fail=1; }
   else
-    info "Server not running — start it with: bombparty start"
+    info "Server not running — start it with: ${CMD_NAME} start"
   fi
 
   # --- memory / anti-OOM -----------------------------------------------------
@@ -492,7 +496,7 @@ cmd_doctor() {
   cg="$(cgroup_max_mb)"
   if [ -n "${cg}" ]; then
     info "Container memory limit: ${cg} MB"
-    [ "${cg}" -lt 1024 ] && warn "Small memory container — keep the memory caps from 'bombparty start' and consider 'sudo bombparty swap' (VPS)."
+    [ "${cg}" -lt 1024 ] && warn "Small memory container — keep the memory caps from '${CMD_NAME} start' and consider 'sudo ${CMD_NAME} swap' (VPS)."
   else
     info "No container memory limit detected (bare-metal or unlimited)."
   fi
@@ -500,7 +504,7 @@ cmd_doctor() {
     ok "Swap active (emergency reserve):"
     swapon --show | sed 's/^/    /'
   else
-    info "No swap active (sudo bombparty swap adds a 512 MB reserve on a VPS)."
+    info "No swap active (sudo ${CMD_NAME} swap adds a 512 MB reserve on a VPS)."
   fi
   pids="$(server_pids)"
   if [ -n "${pids}" ]; then
@@ -512,7 +516,7 @@ cmd_doctor() {
       if [ -r "/proc/${p}/environ" ] && tr '\0' '\n' < "/proc/${p}/environ" | grep -q '^MALLOC_ARENA_MAX='; then
         ok "MALLOC_ARENA_MAX set on PID ${p} (glibc arena cap active)"
       else
-        warn "MALLOC_ARENA_MAX not set on PID ${p} — was the server started with 'bombparty start'? Caps protect against OOM."
+        warn "MALLOC_ARENA_MAX not set on PID ${p} — was the server started with '${CMD_NAME} start'? Caps protect against OOM."
       fi
     done
   fi
@@ -537,7 +541,7 @@ cmd_help() {
   cat <<EOF
 BombParty Live — VPS manager
 
-Usage: bombparty <command> [args]
+Usage: ${CMD_NAME} <command> [args]
 
   start                  Start the server in production mode (background)
   stop                   Stop the server
@@ -557,9 +561,9 @@ Usage: bombparty <command> [args]
   help                   This help
 
 Typical first run:
-  bombparty env set APP_URL https://bombparty.example.com
-  bombparty start
-  bombparty status
+  ${CMD_NAME} env set APP_URL https://bombparty.example.com
+  ${CMD_NAME} start
+  ${CMD_NAME} status
 EOF
 }
 

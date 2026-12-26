@@ -10,23 +10,23 @@ A real-time multiplayer word game (BombParty-style) — create a room, share the
 curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh | sh
 ```
 
-The installer clones/updates the repo, installs dependencies, builds the production bundle, creates `.env` from `.env.example` (never overwrites an existing one), and installs the `bombparty` manager command. It does **not** start the server.
+The installer clones/updates the repo, installs dependencies, builds the production bundle, creates `.env` from `.env.example` (never overwrites an existing one), and installs the `bb` manager command. It does **not** start the server.
 
 Then:
 
 ```bash
-bombparty env set APP_URL https://bombparty.example.com   # public URL for invite links
-bombparty start
-bombparty status
+bb env set APP_URL https://bombparty.example.com   # public URL for invite links
+bb start
+bb status
 ```
 
 Point your reverse proxy or Cloudflare Tunnel at `http://localhost:3000` (or the `PORT` you set). Invite links are generated from `APP_URL`, e.g. `https://bombparty.example.com/?room=ABCD`.
 
 > Prefer to inspect first? Download the installer, review it, then run it:
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh -o /tmp/bombparty-install.sh
-> less /tmp/bombparty-install.sh
-> sh /tmp/bombparty-install.sh
+> curl -fsSL https://raw.githubusercontent.com/JCVERSA/jklm/arena/ca2819fd-jklm/scripts/install.sh -o /tmp/bb-install.sh
+> less /tmp/bb-install.sh
+> sh /tmp/bb-install.sh
 > ```
 
 ### Local development
@@ -36,43 +36,43 @@ npm install
 npm run dev        # Vite + server on http://localhost:3000
 ```
 
-## Manager (`bombparty`)
+## Manager (`bb`)
 
-The installer exposes `manage.sh` as the `bombparty` command (`/usr/local/bin/bombparty` as root, `~/.local/bin/bombparty` otherwise).
+The installer exposes `manage.sh` as the `bb` command (`/usr/local/bin/bb` as root, `~/.local/bin/bb` otherwise).
 
 | Command | What it does |
 |---|---|
-| `bombparty start` | Start the server in production mode (background) |
-| `bombparty stop` | Stop the server |
-| `bombparty restart` | Stop then start |
-| `bombparty status` | Running state, port, health, `APP_URL` |
-| `bombparty logs [-f]` | Last 100 log lines (`-f` to follow) |
-| `bombparty update` | `git pull --ff-only`, reinstall, rebuild, restart |
-| `bombparty watchdog` | Cron task: restart the server only if it is down |
-| `bombparty watchdog install` | Install the cron entry (checks every minute) |
-| `bombparty swap` | Create a 512 MB emergency swap file (root, VPS) |
-| `bombparty env list` | List `.env` variables (secrets masked) |
-| `bombparty env set KEY VALUE` | Set a variable in `.env` |
-| `bombparty env get KEY` | Print a variable's value |
-| `bombparty env unset KEY` | Remove a variable from `.env` |
-| `bombparty doctor` | Check Node, deps, build, `.env`, health |
-| `bombparty version` | App version + git commit |
-| `bombparty help` | Full help |
+| `bb start` | Start the server in production mode (background) |
+| `bb stop` | Stop the server |
+| `bb restart` | Stop then start |
+| `bb status` | Running state, port, health, `APP_URL` |
+| `bb logs [-f]` | Last 100 log lines (`-f` to follow) |
+| `bb update` | `git pull --ff-only`, reinstall, rebuild, restart |
+| `bb watchdog` | Cron task: restart the server only if it is down |
+| `bb watchdog install` | Install the cron entry (checks every minute) |
+| `bb swap` | Create a 512 MB emergency swap file (root, VPS) |
+| `bb env list` | List `.env` variables (secrets masked) |
+| `bb env set KEY VALUE` | Set a variable in `.env` |
+| `bb env get KEY` | Print a variable's value |
+| `bb env unset KEY` | Remove a variable from `.env` |
+| `bb doctor` | Check Node, deps, build, `.env`, health |
+| `bb version` | App version + git commit |
+| `bb help` | Full help |
 
-Re-running the installer (or `bombparty update`) fast-forward updates the checkout, reinstalls, and rebuilds — your `.env` is preserved.
+Re-running the installer (or `bb update`) fast-forward updates the checkout, reinstalls, and rebuilds — your `.env` is preserved.
 
 ## Watchdog — auto-restart (like nebula-p)
 
 On a VPS, an OOM kill or crash would otherwise leave the server down until you notice. The watchdog is a cron task that checks every minute and restarts the server **only if it is down**:
 
 ```bash
-bombparty watchdog install    # adds: * * * * * /path/to/jklm/manage.sh watchdog
+bb watchdog install    # adds: * * * * * /path/to/jklm/manage.sh watchdog
 ```
 
 - Running server → the check exits silently in milliseconds.
 - Down server → restarts it and logs to `bombparty-watchdog.log`.
 - A lock file prevents two concurrent restart attempts (stale locks expire after 3 min).
-- It never restarts mid-`bombparty update` (shared update lock).
+- It never restarts mid-`bb update` (shared update lock).
 
 Remove it anytime with `crontab -e`.
 
@@ -80,12 +80,12 @@ Remove it anytime with `crontab -e`.
 
 Small VPS containers can be OOM-killed when Node or `npm install` spikes. Two layers of protection:
 
-**Memory caps on every start** — `bombparty start` launches the server with `MALLOC_ARENA_MAX=2` (limits glibc allocator arenas) and a V8 heap cap of ~60% of the container memory limit (bounded 128–1024 MB, 512 MB when unlimited). `bombparty doctor` verifies the caps are active on the running process and reports RSS. `bombparty update` also runs `npm install` with a capped heap so an update can't OOM-kill the running server.
+**Memory caps on every start** — `bb start` launches the server with `MALLOC_ARENA_MAX=2` (limits glibc allocator arenas) and a V8 heap cap of ~60% of the container memory limit (bounded 128–1024 MB, 512 MB when unlimited). `bb doctor` verifies the caps are active on the running process and reports RSS. `bb update` also runs `npm install` with a capped heap so an update can't OOM-kill the running server.
 
 **Emergency swap (VPS, root)** — a one-time, idempotent safety reserve:
 
 ```bash
-sudo bombparty swap
+sudo bb swap
 ```
 
 Creates a 512 MB `/swapfile` if no swap is active, enables it, persists it in `/etc/fstab`, and sets `vm.swappiness=10` / `vm.vfs_cache_pressure=50` (swap stays an emergency reserve, not everyday memory). On containers without swap support (some OpenVZ/LXC) it fails honestly — the memory caps remain the main protection there.
@@ -102,9 +102,9 @@ Creates a 512 MB `/swapfile` if no swap is active, enables it, persists it in `/
 Manage them without editing files:
 
 ```bash
-bombparty env set APP_URL https://bombparty.example.com
-bombparty env set PORT 3000
-bombparty env list
+bb env set APP_URL https://bombparty.example.com
+bb env set PORT 3000
+bb env list
 ```
 
 ## Cloudflare Tunnel (recommended)
@@ -138,7 +138,7 @@ Set `APP_URL=https://bombparty.example.com` in `.env` so invite links use the pu
 ## Updating
 
 ```bash
-bombparty update
+bb update
 ```
 
 Pulls the latest `arena/ca2819fd-jklm` (the branch the clone tracks), reinstalls dependencies, rebuilds, and restarts the server. Your `.env` is never touched.
