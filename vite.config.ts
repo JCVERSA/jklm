@@ -44,7 +44,7 @@ export default defineConfig(() => {
       // Cloudflare Tunnels, and preview environments (Vite blocks unknown
       // hosts by default). This only affects the dev middleware; the
       // production build serves dist/ statically with no host check.
-      allowedHosts: true,
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

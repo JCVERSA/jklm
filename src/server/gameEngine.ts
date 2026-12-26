@@ -29,12 +29,15 @@ import { dictionaryHub, normalizeWord } from './dictionaries.ts';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const BOT_NAMES: Record<Language, string[]> = {
-  en: ['SparkyBot', 'LexiBot', 'FuseBot', 'TurboWord', 'BlitzBot', 'EchoBot'],
-  fr: ['MotsBot', 'FuseeBot', 'LutinBot', 'PlumeBot', 'EclairBot', 'VifBot'],
-  es: ['ChispaBot', 'LetraBot', 'RayoBot', 'PlumaBot', 'VelozBot', 'EcoBot'],
+  en: ['SparkyBot', 'LexiBot', 'FuseBot', 'TurboWord', 'BlitzBot', 'EchoBot', 'NitroBot', 'ZetaBot'],
+  fr: ['MotsBot', 'FuseeBot', 'LutinBot', 'PlumeBot', 'EclairBot', 'VifBot', 'VoltBot', 'CarambaBot'],
+  es: ['ChispaBot', 'LetraBot', 'RayoBot', 'PlumaBot', 'VelozBot', 'EcoBot', 'BravoBot', 'DeltaBot'],
 };
 const BOT_AVATARS = ['bot_spark', 'bot_cube', 'bot_owl', 'bot_fox', 'bot_knight', 'bot_sage'];
 const BOT_COLORS = ['#4BB8B2', '#F2B84B', '#E88B9C', '#8FA858', '#9D83D6', '#E87A24'];
+// API-created bot rooms stay listed and alive without any human connected;
+// they are destroyed after this much idle time with zero humans.
+const BOT_ROOM_IDLE_MS = 30 * 60_000;
 
 const BOT_BANTER = {
   join: [
@@ -147,6 +150,8 @@ interface InternalRoom {
   countdownInterval?: ReturnType<typeof setInterval>;
   botTimer?: ReturnType<typeof setTimeout>;
   cleanupTimer?: ReturnType<typeof setTimeout>;
+  /** True when created via the API with seeded bots — stays listed/alive with zero humans. */
+  botRoom?: boolean;
 }
 
 function makeId(): string {
@@ -191,7 +196,9 @@ export class GameEngine {
     for (const room of this.rooms.values()) {
       if (room.visibility !== 'public') continue;
       const connectedHumans = room.players.filter((p) => !p.isBot && p.connected).length;
-      if (connectedHumans === 0 && room.players.every((p) => p.isBot || !p.connected)) continue;
+      // Bot rooms (created via the API with seeded bots) stay listed even
+      // with zero humans so players can find and join them.
+      if (!room.botRoom && connectedHumans === 0 && room.players.every((p) => p.isBot || !p.connected)) continue;
       const host = room.players.find((p) => p.id === room.hostId);
       list.push({
         code: room.code,
@@ -201,7 +208,9 @@ export class GameEngine {
         gameMode: room.rules.gameMode,
         fuseRange: room.rules.fuseRange,
         bannedLetters: [...room.rules.bannedLetters],
-        playerCount: room.players.filter((p) => !p.isBot).length,
+        playerCount: room.botRoom
+          ? room.players.filter((p) => p.isSeated).length
+          : room.players.filter((p) => !p.isBot).length,
         seatedCount: room.players.filter((p) => p.isSeated).length,
         maxSeats: room.rules.maxPlayers,
         hostName: host?.name ?? 'Host',
@@ -238,6 +247,10 @@ export class GameEngine {
     language?: Language;
     visibility?: Visibility;
     rules?: Partial<RoomRules>;
+    /** Seed this many CPU bots at creation (0 = none). */
+    bots?: number;
+    /** Difficulty of the seeded bots (default 'medium'). */
+    botDifficulty?: BotDifficulty;
   }): { code: string } {
     let code = randomCode();
     while (this.rooms.has(code)) {
@@ -271,6 +284,12 @@ export class GameEngine {
     if (rules.maxLives < rules.startingLives) {
       rules.maxLives = rules.startingLives;
     }
+
+    const botCount = Math.max(0, Math.min(Number(params.bots ?? 0) || 0, rules.maxPlayers));
+    const botDifficulty: BotDifficulty =
+      params.botDifficulty === 'easy' || params.botDifficulty === 'hard'
+        ? params.botDifficulty
+        : 'medium';
 
     const room: InternalRoom = {
       code,
@@ -310,14 +329,22 @@ export class GameEngine {
         },
       ],
       sockets: new Map(),
+      botRoom: botCount > 0 ? true : undefined,
     };
 
-    // Auto-expire orphan empty rooms after 60s if creator never connects
+    // Seed CPU bots (quiet: no auto-countdown — the game starts when the
+    // first human joins, matching normal lobby behavior).
+    for (let i = 0; i < botCount; i++) {
+      this.addBot(room, botDifficulty, true);
+    }
+
+    // Auto-expire rooms nobody ever connects to: 60s for normal rooms,
+    // 30 min idle for bot rooms (they are listed in the lobby meanwhile).
     room.cleanupTimer = setTimeout(() => {
       if (room.players.filter((p) => !p.isBot && p.connected).length === 0) {
         this.destroyRoom(code);
       }
-    }, 60_000);
+    }, room.botRoom ? BOT_ROOM_IDLE_MS : 60_000);
 
     this.rooms.set(code, room);
     return { code };
@@ -805,6 +832,12 @@ export class GameEngine {
       room.hostId = playerId;
     }
 
+    // A human connected — cancel any pending idle-expiry of the room.
+    if (room.cleanupTimer) {
+      clearTimeout(room.cleanupTimer);
+      room.cleanupTimer = undefined;
+    }
+
     room.sockets.set(playerId, ws);
     this.socketRoomMap.set(ws, { roomCode: code, playerId });
 
@@ -857,7 +890,7 @@ export class GameEngine {
         if (room.players.filter((p) => !p.isBot).length === 0) {
           this.destroyRoom(room.code);
         }
-      }, immediateLeave ? 1000 : 15_000);
+      }, room.botRoom ? BOT_ROOM_IDLE_MS : immediateLeave ? 1000 : 15_000);
       return;
     }
 
@@ -895,7 +928,7 @@ export class GameEngine {
     this.broadcastState(room);
   }
 
-  private addBot(room: InternalRoom, difficulty: BotDifficulty) {
+  private addBot(room: InternalRoom, difficulty: BotDifficulty, quiet = false) {
     const existingNames = new Set(room.players.map((p) => p.name));
     const candidates = BOT_NAMES[room.language];
     const baseName =
@@ -932,12 +965,14 @@ export class GameEngine {
     this.pushBotBanter(room, bot, pickRandom(BOT_BANTER.join));
 
     const nextSeated = room.players.filter((p) => p.isSeated).length;
-    if (room.phase === 'LOBBY' && nextSeated >= 2) {
+    if (!quiet && room.phase === 'LOBBY' && nextSeated >= 2) {
       this.startCountdown(room, 10);
       return;
     }
 
-    this.broadcastState(room);
+    if (!quiet) {
+      this.broadcastState(room);
+    }
   }
 
   private cancelCountdownToLobby(room: InternalRoom) {

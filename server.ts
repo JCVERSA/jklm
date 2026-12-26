@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { dictionaryHub } from './src/server/dictionaries.ts';
 import { gameEngine } from './src/server/gameEngine.ts';
+import type { BotDifficulty } from './src/shared/types.ts';
 import type { Language, RoomRules, Visibility } from './src/shared/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -122,6 +123,8 @@ async function bootstrap() {
       language?: Language;
       visibility?: Visibility;
       rules?: Partial<RoomRules>;
+      bots?: number;
+      botDifficulty?: BotDifficulty;
     };
     const result = gameEngine.createRoom(body);
     res.status(201).json(result);
