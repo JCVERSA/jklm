@@ -15,12 +15,12 @@ The installer clones/updates the repo, installs dependencies, builds the product
 Then:
 
 ```bash
-bb env set APP_URL https://bombparty.example.com   # public URL for invite links
+bb env set APP_URL https://bp.mco.indevs.in   # public URL for invite links
 bb start
 bb status
 ```
 
-Point your reverse proxy or Cloudflare Tunnel at `http://localhost:3000` (or the `PORT` you set). Invite links are generated from `APP_URL`, e.g. `https://bombparty.example.com/?room=ABCD`.
+Point your reverse proxy or Cloudflare Tunnel at `http://localhost:3000` (or the `PORT` you set). Invite links are generated from `APP_URL`, e.g. `https://bp.mco.indevs.in/?room=ABCD`.
 
 > Prefer to inspect first? Download the installer, review it, then run it:
 > ```bash
@@ -95,14 +95,14 @@ Creates a 512 MB `/swapfile` if no swap is active, enables it, persists it in `/
 | Variable | Default | Description |
 |---|---|---|
 | `PORT` | `3000` | Local port the server listens on (`0.0.0.0`). Point your tunnel/proxy here. |
-| `APP_URL` | *(empty)* | Public base URL, e.g. `https://bombparty.example.com`. Invite links are built from it; when empty, the browser origin is used. |
+| `APP_URL` | *(empty)* | Public base URL, e.g. `https://bp.mco.indevs.in`. Invite links are built from it; when empty, the browser origin is used. |
 | `HOST_HEADER_GUARD` | `0` | Opt-in hardening: when `1`, requests whose `Host` header doesn't match `APP_URL` are rejected (DNS-rebinding protection). |
 | `GEMINI_API_KEY` | *(empty)* | Optional, for Gemini AI features. |
 
 Manage them without editing files:
 
 ```bash
-bb env set APP_URL https://bombparty.example.com
+bb env set APP_URL https://bp.mco.indevs.in
 bb env set PORT 3000
 bb env list
 ```
@@ -114,7 +114,7 @@ No open ports needed — Cloudflare Tunnel exposes the app over HTTPS:
 ```bash
 # install cloudflared, then:
 cloudflared tunnel create bombparty
-cloudflared tunnel route dns bombparty bombparty.example.com
+cloudflared tunnel route dns bombparty bp.mco.indevs.in
 ```
 
 `~/.cloudflared/config.yml`:
@@ -124,7 +124,7 @@ tunnel: <tunnel-id>
 credentials-file: /root/.cloudflared/<tunnel-id>.json
 
 ingress:
-  - hostname: bombparty.example.com
+  - hostname: bp.mco.indevs.in
     service: http://localhost:3000
   - service: http_status:404
 ```
@@ -133,7 +133,7 @@ ingress:
 cloudflared tunnel run bombparty
 ```
 
-Set `APP_URL=https://bombparty.example.com` in `.env` so invite links use the public domain.
+Set `APP_URL=https://bp.mco.indevs.in` in `.env` so invite links use the public domain.
 
 ## Updating
 
