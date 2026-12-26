@@ -35,7 +35,10 @@ UPDATE_LOCK_DIR="${TMPDIR:-/tmp}/bombparty-update.lock"
 UPDATE_LOCK_STALE_MIN=15
 WATCHDOG_LOCK_DIR="${TMPDIR:-/tmp}/bombparty-watchdog.lock"
 WATCHDOG_LOCK_STALE_MIN=3   # a start (npm + health wait) never takes this long
-SERVER_PATTERN="tsx server[.]ts"
+# Matches BOTH server processes: the tsx shim ("…/.bin/tsx server.ts") and
+# the real node child it spawns ("…/tsx/dist/loader.mjs server.ts") — stop
+# must signal both directly, not rely on tsx forwarding the TERM.
+SERVER_PATTERN="tsx server[.]ts|loader[.]mjs server[.]ts"
 # Command name as invoked (bb, bombparty legacy alias, or manage.sh) —
 # used in help and hints so messages always match what the user typed.
 CMD_NAME="$(basename "$0")"
